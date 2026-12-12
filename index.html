@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e3c5c">
+<title>SINA WEATHER | Samsung Dynamic Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-clear">
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div>
+  <div style="font-size:13px;letter-spacing:1.5px;opacity:0.85;">SINA WEATHER</div>
+</div>
+
+<div class="search-modal" id="searchModal">
+  <div class="search-modal-inner">
+    <div class="search-box-top">
+      <input type="text" id="citySearchInput" placeholder="Search city (e.g. Tehran, London, Tokyo)..." autocomplete="off">
+      <button class="icon-btn" id="closeSearchBtn" style="width:44px;height:44px;border-radius:14px;">✕</button>
+    </div>
+    <button id="geoLocBtn" style="width:100%;padding:12px;background:rgba(255,255,255,0.14);border-radius:14px;margin-bottom:14px;font-size:13px;font-weight:600;">
+      ⌖ Use Current GPS Location
+    </button>
+    <div id="citySearchResults"></div>
+  </div>
+</div>
+
+<div class="app-container" id="top">
+
+  <!-- HERO WITH ANIMATED CHARACTER -->
+  <section class="hero-wrapper">
+    <canvas id="weatherCanvas"></canvas>
+
+    <div class="hero-top-bar">
+      <div class="city-header">
+        <span id="locationName">Tehran</span>
+        <span style="font-size:15px;opacity:0.9;">📍</span>
+      </div>
+      <div class="hero-controls">
+        <button class="icon-btn" id="soundToggle" title="Weather Sound">🔇</button>
+        <button class="icon-btn" id="replayEntranceBtn" title="Replay Character Entrance">🚶</button>
+        <button class="icon-btn" id="refreshBtn" title="Refresh">⟳</button>
+      </div>
+    </div>
+
+    <div class="hero-weather-info">
+      <div class="main-temp"><span id="temperature">24</span>°</div>
+      <div class="condition-en" id="conditionEn">Sunny</div>
+
+      <div class="hi-lo-feels">
+        <div id="hiLoText">↑ 26° / ↓ 12°</div>
+        <div id="feelsLikeText">Feels like 24°</div>
+      </div>
+
+      <div class="updated-row" id="refreshTextBtn" style="cursor:pointer;">
+        <span id="updatedText">Updated today, 1:45 PM</span> ⟳
+      </div>
+    </div>
+  </section>
+
+  <!-- SAMSUNG GLASS CARDS -->
+  <main class="cards-stack">
+
+    <!-- Weather Summary Note -->
+    <div class="glass-card summary-card" id="weatherSummaryText">
+      Generally sunny with a gentle breeze. UV index is moderate.
+    </div>
+
+    <!-- Hourly Forecast with Smooth Line Graph -->
+    <div class="glass-card hourly-card">
+      <div class="hourly-scroll">
+        <div class="hourly-inner" id="hourlyContainer">
+          <svg id="hourlyCurveSvg" viewBox="0 0 520 36" preserveAspectRatio="none"></svg>
+          <div class="hourly-cols" id="hourlyCols"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-Day Forecast -->
+    <div class="glass-card" id="weeklySection">
+      <div class="card-title">
+        <span>5-Day Forecast</span>
+        <span style="font-size:11px;color:var(--text-muted);">Min / Max</span>
+      </div>
+      <div class="daily-list" id="dailyList"></div>
+    </div>
+
+    <!-- 2x2 Samsung Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="m-icon">≋</div>
+        <div>
+          <div class="m-label" id="aqiLabelText">Air quality: 78</div>
+          <div class="m-val" id="aqiValText">Moderate • PM2.5</div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="m-icon">🌬</div>
+        <div>
+          <div class="m-label">Wind:</div>
+          <div class="m-val" id="windValText">14 km/h NW</div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="m-icon">💧</div>
+        <div>
+          <div class="m-label">Humidity:</div>
+          <div class="m-val" id="humidityValText">32%</div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="m-icon">☀</div>
+        <div>
+          <div class="m-label" id="uvLabelText">UV Index: 4</div>
+          <div class="m-val" id="uvValText">Moderate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Air Quality Card -->
+    <div class="glass-card aqi-detail-card">
+      <div class="card-title">
+        <span>Air Quality Details</span>
+        <span id="aqiBadge" style="font-size:12px;font-weight:700;color:#fde047;">Moderate (78)</span>
+      </div>
+      <div class="aqi-bar"><div class="aqi-dot" id="aqiDot" style="left:26%;"></div></div>
+      <div style="font-size:12px;color:var(--text-muted);" id="aqiDescText">
+        Air quality is acceptable. Unusually sensitive people may wish to take extra care.
+      </div>
+      <div class="aqi-pills">
+        <div class="aqi-pill"><span>PM2.5</span><strong id="pm25Val">--</strong></div>
+        <div class="aqi-pill"><span>PM10</span><strong id="pm10Val">--</strong></div>
+        <div class="aqi-pill"><span>O₃</span><strong id="o3Val">--</strong></div>
+        <div class="aqi-pill"><span>NO₂</span><strong id="no2Val">--</strong></div>
+      </div>
+    </div>
+
+    <!-- Outdoor Activities Card -->
+    <div class="glass-card" id="outdoorSection">
+      <div class="card-title">
+        <span>Outdoor Activities</span>
+        <span id="outdoorOverallBadge" style="font-size:11px;color:#86efac;">Suitable</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);" id="outdoorSummary">
+        Weather conditions are generally favorable for outdoor plans.
+      </div>
+      <div class="activity-cards">
+        <div class="act-box">
+          <div class="act-ico">🚶</div>
+          <div class="act-name">Walking</div>
+          <div class="act-st st-good" id="walkStatus">Suitable</div>
+        </div>
+        <div class="act-box">
+          <div class="act-ico">🚴</div>
+          <div class="act-name">Cycling</div>
+          <div class="act-st st-good" id="cycleStatus">Suitable</div>
+        </div>
+        <div class="act-box">
+          <div class="act-ico">🏔</div>
+          <div class="act-name">Hiking</div>
+          <div class="act-st st-good" id="hikeStatus">Suitable</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mountain Forecast Card -->
+    <div class="glass-card" id="mountainSection">
+      <div class="card-title">
+        <span>Mountain Forecast</span>
+        <span id="mountainRiskTag" style="font-size:11px;color:#86efac;">LOW RISK</span>
+      </div>
+      <div class="mountain-search-row">
+        <input type="text" id="mountainInput" placeholder="Search peak (e.g. Damavand, Tochal, Everest)...">
+        <button id="mountainSearchBtn">Search</button>
+      </div>
+      <div class="mountain-canvas-box">
+        <canvas id="mountainCanvas"></canvas>
+        <div class="m-overlay-badge">
+          <strong id="mPeakName">Mount Tochal</strong> · <span id="mPeakTemp">4°C</span>
+          <div style="font-size:10px;opacity:0.8;" id="mPeakElev">3,964 m</div>
+        </div>
+      </div>
+      <div class="m-grid-mini">
+        <div class="m-cell"><span>Wind</span><strong id="mWind">18 km/h</strong></div>
+        <div class="m-cell"><span>Gusts</span><strong id="mGust">26 km/h</strong></div>
+        <div class="m-cell"><span>Snow</span><strong id="mSnow">0 cm</strong></div>
+        <div class="m-cell"><span>Pressure</span><strong id="mPress">640 hPa</strong></div>
+      </div>
+    </div>
+
+    <!-- Interactive Weather Mode Tester -->
+    <div class="glass-card sim-card">
+      <div class="card-title">
+        <span>Test Character Weather Reactions</span>
+        <span style="font-size:10px;color:var(--text-muted);">Live Preview</span>
+      </div>
+      <div class="sim-bar" id="simBar">
+        <button class="sim-chip active" data-sim="live">📡 Live Weather</button>
+        <button class="sim-chip" data-sim="sunny">☀️ Sunny</button>
+        <button class="sim-chip" data-sim="rain">🌧 Rain + Umbrella</button>
+        <button class="sim-chip" data-sim="snow">❄️ Snow + Winter Coat</button>
+        <button class="sim-chip" data-sim="thunder">⛈ Thunderstorm</button>
+        <button class="sim-chip" data-sim="windy">🌬 Strong Wind</button>
+        <button class="sim-chip" data-sim="fog">🌫 Dense Fog</button>
+        <button class="sim-chip" data-sim="smog">😷 Air Pollution Mask</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- SAMSUNG BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button id="navMenuBtn" title="Outdoor & Mountain" style="font-size:20px;">☰</button>
+    <div class="page-dots">
+      <span>=</span>
+      <span>⌂</span>
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button id="openSearchBtn" title="Search City" style="font-size:19px;">🔍</button>
+  </nav>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
